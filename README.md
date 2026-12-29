@@ -43,6 +43,9 @@ are in `requirements.txt`; the R scripts use tidyverse, cmdstanr, posterior, cow
 | (iv) Data quality as covariates | `results/sensitivity_model1.csv` | S8a data quality |
 | (v) Without Fp1, Fp2, F7 and F8 | `results/sensitivity_model1.csv` | S11 without frontal electrodes |
 | Intrahemispheric strength, alpha power and their checks | `results/additional.csv` | additional |
+| Epochs near blinks (second analysis) | `results/eyes_open.csv`, `results/eyes_open_age.csv` | eyes open |
+| Other references (REST, surface Laplacian) | `results/references.csv` | other references |
+| Simulation of the references | `results/reference_simulation.csv` | simulation |
 | Change with age (IHS and global efficiency) | `results/model2.csv` | key secondary, exploratory |
 
 Figs 1–4 are drawings (`figures/visualizations.af`, Affinity); Fig 4 is exported as
