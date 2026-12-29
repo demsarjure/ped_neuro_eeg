@@ -96,6 +96,35 @@ def calculate_strength_without(
     )
 
 
+def connectome_metrics(connectome: np.ndarray, interpolated: set[str] = frozenset()) -> dict:
+    """
+    All metrics of one connectome.
+
+    Args:
+        connectome (np.ndarray): The connectome matrix.
+        interpolated (set[str]): Channels interpolated for the whole recording.
+    """
+    upper = connectome[np.triu_indices(len(SCALP_CHANNELS), k=1)]
+
+    return {
+        "lh_rh": calculate_average_strength(connectome, LEFT_CHANNELS, RIGHT_CHANNELS),
+        "lh_rh_noint": calculate_strength_without(connectome, LEFT_CHANNELS, RIGHT_CHANNELS, interpolated),
+        # without the frontal-pole and anterior temporal electrodes (36 pairs)
+        "lh_rh_nofront": calculate_strength_without(
+            connectome, LEFT_CHANNELS, RIGHT_CHANNELS, set(FRONTAL_CHANNELS)
+        ),
+        "laq_raq": calculate_average_strength(connectome, LAQ_CHANNELS, RAQ_CHANNELS),
+        "lpq_rpq": calculate_average_strength(connectome, LPQ_CHANNELS, RPQ_CHANNELS),
+        "laq_rpq": calculate_average_strength(connectome, LAQ_CHANNELS, RPQ_CHANNELS),
+        "raq_lpq": calculate_average_strength(connectome, RAQ_CHANNELS, LPQ_CHANNELS),
+        # within the hemispheres, the same 16 electrodes (56 pairs)
+        "intra": calculate_within_strength(connectome, [LEFT_CHANNELS, RIGHT_CHANNELS]),
+        "ge": calculate_ge(connectome),
+        "mean_conn": float(upper.mean()),
+        "neg_frac": float((upper < 0).mean()),
+    }
+
+
 def process_connectomes(group: str, band: str, interpolated: dict) -> pd.DataFrame:
     """
     Calculate metrics for all connectomes of a group in a band.
@@ -110,30 +139,8 @@ def process_connectomes(group: str, band: str, interpolated: dict) -> pd.DataFra
     for file in files:
         sub_id = os.path.basename(file).split("_")[0]
         connectome = np.loadtxt(file, delimiter=",")
-        upper = connectome[np.triu_indices(len(SCALP_CHANNELS), k=1)]
-
         results.append(
-            {
-                "id": sub_id,
-                "group": group,
-                "lh_rh": calculate_average_strength(connectome, LEFT_CHANNELS, RIGHT_CHANNELS),
-                "lh_rh_noint": calculate_strength_without(
-                    connectome, LEFT_CHANNELS, RIGHT_CHANNELS, interpolated.get(sub_id, set())
-                ),
-                # without the frontal-pole and anterior temporal electrodes (36 pairs)
-                "lh_rh_nofront": calculate_strength_without(
-                    connectome, LEFT_CHANNELS, RIGHT_CHANNELS, set(FRONTAL_CHANNELS)
-                ),
-                "laq_raq": calculate_average_strength(connectome, LAQ_CHANNELS, RAQ_CHANNELS),
-                "lpq_rpq": calculate_average_strength(connectome, LPQ_CHANNELS, RPQ_CHANNELS),
-                "laq_rpq": calculate_average_strength(connectome, LAQ_CHANNELS, RPQ_CHANNELS),
-                "raq_lpq": calculate_average_strength(connectome, RAQ_CHANNELS, LPQ_CHANNELS),
-                # within the hemispheres, the same 16 electrodes (56 pairs)
-                "intra": calculate_within_strength(connectome, [LEFT_CHANNELS, RIGHT_CHANNELS]),
-                "ge": calculate_ge(connectome),
-                "mean_conn": float(upper.mean()),
-                "neg_frac": float((upper < 0).mean()),
-            }
+            {"id": sub_id, "group": group, **connectome_metrics(connectome, interpolated.get(sub_id, set()))}
         )
 
     return pd.DataFrame(results)

@@ -178,4 +178,20 @@ Written on 29 December 2026 from the epoch counts alone, before any connectivity
 
 A blink shows that the eyes were open around it, not that they were open throughout an epoch up to 5 s away.
 
+- **Implementation:** eyes_open.py. The 87 recordings analysed originally are processed. Blinks are located as in blinks.py, on the data with the electrodes interpolated in the original pipeline; which electrodes are bad is then judged anew on the new pool. As originally, ICA is fitted on all usable epochs. A recording with fewer than 30 candidates is excluded.
+
+### Other references
+
+Written on 29 December 2026, before any connectivity was computed with another reference, but after the results with the common average were known.
+
+- **Linked ears are not possible:** A1 and A2 had poor contact (the criterion for scalp electrodes) in 25 of the 26 recordings of children with CTNNB1 syndrome and in 38 of the 61 controls.
+- **REST:** reference electrode standardisation technique, MNE-Python, spherical head model fitted to the standard 10-20 positions, 15-mm grid of dipoles, 30-mm exclusion around the centre.
+- **Surface Laplacian:** current source density with spherical splines, MNE-Python defaults (stiffness 4, 50 Legendre terms, λ² = 10⁻⁵).
+- **Epochs:** the cleaned epochs, original and eyes-open (5 s), are transformed; the epochs, ICA and rejection are unchanged. Everything after that is as in the original analysis (references.py).
+- **Analyses:** for each reference and epoch set, Model 1 for IHS, intrahemispheric strength, mean strength and posterior alpha power (same reference), and for IHS with alpha power as covariate (analysis_references.R). All are reported, whatever they show.
+- **Check:** the recomputed common-average IHS must equal the original.
+- **Limit:** with 19 electrodes, the Laplacian has a low spatial resolution, and REST depends on the head model.
+
+**Simulation** (reference_simulation.py): 200 simulated recordings of 100 1-s epochs, from 100 background sources with 1/f activity and 5 pairs of sources, one in each hemisphere, that also carry an alpha rhythm, in a spherical head model, seen by the 19 electrodes, A1 and A2. Scenarios: independent sources; zero-lag coupling; lagged coupling; half the lagged coupling; the same lagged coupling with a weaker alpha rhythm. Coupling and alpha amplitude were set on other random seeds so that lagged coupling gives about the mean IHS and alpha power of the control children, and the weaker rhythm about the alpha power of the children with CTNNB1 syndrome. IHS is computed with the potentials against infinity (known in a simulation), the common average, linked ears, REST and the Laplacian.
+
 The freeze manifests named above are in the git history (commit f2d4d3a).

@@ -20,7 +20,9 @@ text exports to BIDS with `csv_to_bids.py` (paths set in the script):
 
 Additional analyses: `analysis_additional.R`, after `blinks.py`, `noise_injection.py`, `epoch_checks.py`,
 `spectral_checks.py` and `reliability.py` (these need the raw recordings or the cleaned epochs; their output is in
-`data/`). `eyes_open_counts.py` counts the usable epochs near blinks. The analysis plan, with the dates at which
+`data/`). `eyes_open_counts.py` counts the usable epochs near blinks.
+Second analysis on epochs near blinks: `eyes_open.py 5 15`, then `analysis_eyes_open.R`. Other references:
+`references.py original eyes_open_5s`, then `analysis_references.R`, and `reference_simulation.py`. The analysis plan, with the dates at which
 analyses were added, is in [analysis_spec.md](analysis_spec.md).
 
 Steps 1–5 need the raw EEG recordings; steps 6–8 run on the derived data in `data/`. Python dependencies

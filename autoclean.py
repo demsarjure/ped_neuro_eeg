@@ -219,7 +219,26 @@ def nearest_midpoint(onsets: np.ndarray, n_times: int, sfreq: float, n: int) -> 
     return np.sort(np.argsort(np.abs(centres - midpoint), kind="stable")[:n])
 
 
-def channel_flags(raw: mne.io.BaseRaw) -> tuple[np.ndarray, pd.DataFrame]:
+def near_blinks(onsets: np.ndarray, sfreq: float, blinks: np.ndarray, window_s: float) -> np.ndarray:
+    """
+    Whether the middle of each epoch lies within window_s of a blink.
+
+    Args:
+        onsets (np.ndarray): Sample indices of the epoch onsets.
+        sfreq (float): Sampling frequency.
+        blinks (np.ndarray): Blink times in seconds.
+        window_s (float): Largest distance in seconds.
+    """
+    middles = onsets / sfreq + EPOCH_DURATION / 2
+    if blinks.size == 0:
+        return np.zeros(len(onsets), dtype=bool)
+
+    return np.array([np.abs(blinks - m).min() <= window_s for m in middles], dtype=bool)
+
+
+def channel_flags(
+    raw: mne.io.BaseRaw, blinks: np.ndarray | None = None, window_s: float | None = None
+) -> tuple[np.ndarray, pd.DataFrame]:
     """
     Build the candidate pool (the 1-s epochs outside BAD annotations nearest the
     recording midpoint) and find, in the recording reference, the fraction of
@@ -228,12 +247,19 @@ def channel_flags(raw: mne.io.BaseRaw) -> tuple[np.ndarray, pd.DataFrame]:
 
     Args:
         raw (mne.io.BaseRaw): The annotated recording in volts.
+        blinks (np.ndarray | None): Blink times (s); if given, only epochs near a
+            blink are candidates (eyes_open.py).
+        window_s (float | None): Largest distance to a blink in seconds.
     """
     sfreq = raw.info["sfreq"]
     scalp = raw.copy().pick(SCALP_CHANNELS).filter(l_freq=1.0, h_freq=None)
     epochs = mne.make_fixed_length_epochs(
         scalp, duration=EPOCH_DURATION, reject_by_annotation=True, preload=True
     )
+    if blinks is not None:
+        epochs = epochs[near_blinks(epochs.events[:, 0], sfreq, blinks, window_s)]
+        if len(epochs) < MIN_EPOCHS:
+            return epochs.events[:, 0], pd.DataFrame()
     pool = nearest_midpoint(epochs.events[:, 0], raw.n_times, sfreq, CANDIDATE_POOL)
     x = epochs.get_data()[pool]
 
@@ -423,17 +449,27 @@ def spindle_rate(raw: mne.io.BaseRaw, onsets: np.ndarray, min_run_s: float = 5.0
     return float(n_spindles / len(SPINDLE_CHANNELS) / minutes)
 
 
-def process_subject(sub_id: str, events: pd.DataFrame) -> dict:
+def process_subject(
+    sub_id: str,
+    events: pd.DataFrame,
+    deriv_root: str = DERIV_ROOT,
+    blinks: np.ndarray | None = None,
+    window_s: float | None = None,
+) -> dict:
     """
     Preprocess one recording and save its kept epochs.
 
     Args:
         sub_id (str): Subject identifier.
         events (pd.DataFrame): Recording events of this subject.
+        deriv_root (str): Output directory.
+        blinks (np.ndarray | None): Blink times (s), to analyse only epochs near a
+            blink (eyes_open.py). By default, all epochs are candidates.
+        window_s (float | None): Largest distance to a blink in seconds.
     """
     group = "test" if sub_id.startswith("T") else "control"
     qc = {"id": sub_id, "group": group, "excluded": False, "exclusion_reason": ""}
-    out_dir = os.path.join(DERIV_ROOT, f"sub-{sub_id}", "eeg")
+    out_dir = os.path.join(deriv_root, f"sub-{sub_id}", "eeg")
     os.makedirs(out_dir, exist_ok=True)
 
     try:
@@ -453,7 +489,11 @@ def process_subject(sub_id: str, events: pd.DataFrame) -> dict:
         qc["photic_excluded_s"], qc["hv_excluded_s"] = mark_exclusions(raw, breaks, photic, hv)
 
         # bad channels, judged on the candidate pool
-        pool, fractions = channel_flags(raw)
+        pool, fractions = channel_flags(raw, blinks, window_s)
+        if len(pool) < MIN_EPOCHS:
+            qc["excluded"] = True
+            qc["exclusion_reason"] = f"{len(pool)} candidate epochs"
+            return qc
         bads, reasons = find_bad_channels(fractions)
         qc["bad_channels"] = bads
         qc["n_bad_channels"] = len(bads)
