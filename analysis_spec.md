@@ -163,6 +163,19 @@ Added after the group comparison, in response to reviewer-style questions (analy
 Added after the results above were known.
 
 - **Overall strength:** Model 1 for IHS with mean strength (all 171 pairs, which include the 64 IHS pairs) and, separately, with intrahemispheric strength (no shared pairs) as a covariate; Model 1 with alpha power as the only covariate (analysis_additional.R).
-- **Eyes-open epochs, feasibility:** number of usable 1-s epochs of the whole recording near blinks, per child (eyes_open_counts.py). The rule for selecting epochs will be written here, the same for both groups, before any connectivity is computed from the selected epochs.
+- **Eyes-open epochs, feasibility:** number of usable 1-s epochs of the whole recording near blinks, per child (eyes_open_counts.py). No connectivity was computed.
+
+### Eyes-open epochs: selection rule
+
+Written on 29 December 2026 from the epoch counts alone, before any connectivity was computed from epochs selected this way, but after the results of the original epochs were known. The rule is the same for both groups.
+
+- **Candidate epochs:** usable 1-s epochs of the whole recording whose middle lies within 5 s of a blink (blink detector of blinks.py). The pool is the 400 candidates nearest the recording midpoint (all of them if fewer).
+- **Everything else as in the original pipeline:** electrodes judged on this pool, ICA, Autoreject fitted on this pool, and the 100 epochs nearest the midpoint among those not rejected (all of them if fewer).
+- **Exclusion:** as before, more than 3 bad electrodes or fewer than 30 epochs. Matching is repeated on the remaining children.
+- **Analyses:** Model 1 for IHS, intrahemispheric strength, mean strength and posterior alpha power; Model 1 for IHS with alpha power as covariate; Model 1 for IHS without Fp1, Fp2, F7 and F8, because these epochs contain more blinks; Model 2 for IHS.
+- **Check:** the same with a 15-s window.
+- **Reporting:** the results of the original and the eyes-open epochs are both reported, whatever they show.
+
+A blink shows that the eyes were open around it, not that they were open throughout an epoch up to 5 s away.
 
 The freeze manifests named above are in the git history (commit f2d4d3a).
