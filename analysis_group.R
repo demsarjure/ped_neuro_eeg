@@ -9,7 +9,7 @@ model1 <- compile_model("diff_t")
 
 # primary and exploratory metrics (8-13 Hz) --------------------------------------
 alpha <- load_metrics("alpha")
-metrics <- c("lh_rh", "laq_raq", "lpq_rpq", "laq_rpq", "raq_lpq", "ge")
+metrics <- c("lh_rh", "laq_raq", "lpq_rpq", "laq_rpq", "raq_lpq", "ge", "mean_conn")
 
 results <- list()
 for (metric in metrics) {

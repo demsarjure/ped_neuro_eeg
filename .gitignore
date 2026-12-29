@@ -184,3 +184,5 @@ qc/
 archive/
 # manuscript
 manuscript/
+# working copies of the manuscript and reviews
+tmp/

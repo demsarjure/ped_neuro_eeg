@@ -18,6 +18,11 @@ text exports to BIDS with `csv_to_bids.py` (paths set in the script):
 7. `analysis_group.R`, `analysis_age.R`, `analysis_sensitivity.R`: Bayesian models (Stan, cmdstanr)
 8. `figures.R`: Figs 5–8
 
+Additional analyses: `analysis_additional.R`, after `blinks.py`, `noise_injection.py`, `epoch_checks.py`,
+`spectral_checks.py` and `reliability.py` (these need the raw recordings or the cleaned epochs; their output is in
+`data/`). `eyes_open_counts.py` counts the usable epochs near blinks. The analysis plan, with the dates at which
+analyses were added, is in [analysis_spec.md](analysis_spec.md).
+
 Steps 1–5 need the raw EEG recordings; steps 6–8 run on the derived data in `data/`. Python dependencies
 are in `requirements.txt`; the R scripts use tidyverse, cmdstanr, posterior, cowplot, ggdist and ragg.
 `figures.R` uses Arial when it is installed (under WSL, from the Windows fonts) and otherwise Liberation Sans
@@ -35,6 +40,7 @@ are in `requirements.txt`; the R scripts use tidyverse, cmdstanr, posterior, cow
 | (iii) Without a weak or slow posterior alpha peak | `results/sensitivity_model1.csv` | S3 without slowing |
 | (iv) Data quality as covariates | `results/sensitivity_model1.csv` | S8a data quality |
 | (v) Without Fp1, Fp2, F7 and F8 | `results/sensitivity_model1.csv` | S11 without frontal electrodes |
+| Intrahemispheric strength, alpha power and their checks | `results/additional.csv` | additional |
 | Change with age (IHS and global efficiency) | `results/model2.csv` | key secondary, exploratory |
 
 Figs 1–4 are drawings (`figures/visualizations.af`, Affinity); Fig 4 is exported as
